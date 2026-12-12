@@ -477,3 +477,29 @@ def puzzle(start, goal):  # states are 9-char strings
                     heapq.heappush(pq, (g + 1 + h(t), g + 1, t))  # f = g + h
     return -1  # unsolvable
 print(puzzle('283164705', '123804765'))  # 5 (minimum moves)
+
+import heapq  # priority queue
+def puzzle(start, goal):  # states are 9-char strings
+    h = lambda s: sum(1 for i in range(9)  # count tiles...
+                      if s[i] != '0' and s[i] != goal[i])  # ...not in goal place
+    pq = [(h(start), 0, start)]  # entry = (f, g, state)
+    seen = {start: 0}  # cheapest g per state
+    while pq:  # until queue is empty
+        f, g, s = heapq.heappop(pq)  # pop smallest f
+        if s == goal:  # solved?
+            return g  # g = minimum moves
+        i = s.index('0')  # position of the blank
+        r, c = divmod(i, 3)  # blank row, column
+        for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)):  # blank moves 4 ways
+            nr, nc = r + dr, c + dc  # new blank row, column
+            if 0 <= nr < 3 and 0 <= nc < 3:  # still inside 3x3?
+                j = nr * 3 + nc  # new blank index
+                t = list(s)  # copy state as list
+                t[i], t[j] = t[j], t[i]  # swap blank with tile
+                t = ''.join(t)  # back to string
+                if g + 1 < seen.get(t, 99):  # cheaper than before?
+                    seen[t] = g + 1  # remember new best g
+                    heapq.heappush(pq, (g + 1 + h(t), g + 1, t))  # f = g + h
+    return -1  # unsolvable
+print(puzzle('283164705', '123804765'))  # 5 (minimum moves)
+
